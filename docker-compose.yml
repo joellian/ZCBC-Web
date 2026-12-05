@@ -1,0 +1,37 @@
+# Local development database for the ZCBC website.
+#
+# Strapi talks to this instead of SQLite so that local behaviour matches the
+# managed Postgres we deploy to. Keep the major version below in step with the
+# production database.
+#
+#   npm run db:up      start it
+#   npm run db:down    stop it (data is kept)
+#   npm run db:reset   destroy it and start clean
+#
+# Credentials here are deliberately boring: this container is only ever
+# reachable from this machine and holds no real data.
+
+name: zcbc
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: zcbc-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: strapi
+      POSTGRES_PASSWORD: strapi
+      POSTGRES_DB: zcbc
+    ports:
+      # host:container - change the host side if 5432 is already in use
+      - "5432:5432"
+    volumes:
+      - zcbc-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U strapi -d zcbc"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  zcbc-pgdata:
