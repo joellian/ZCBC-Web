@@ -10,6 +10,8 @@
   --color-primary-dark: #a84747;
   --color-primary-darker: #8a3939;
   --color-navy: #092352;
+  /* Pale blue-gray of the continents on the church logo's globe */
+  --color-globe: #d6deec;
 
   /* RGB triplets, for composing translucent variants:
      rgba(var(--rgb-primary), 0.3) */
