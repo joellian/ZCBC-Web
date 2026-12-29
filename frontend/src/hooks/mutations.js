@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { contactsApi, leadersApi, sermonsApi } from '../api';
+import { contactApi, leadersApi, sermonsApi } from '../api';
 import { queryKeys } from './queries';
 
 /**
@@ -51,6 +51,6 @@ export const useDeleteLeader = leaderMutations.useRemove;
 /** Public contact form. No cache to invalidate — visitors never read contacts. */
 export function useSubmitContact() {
   return useMutation({
-    mutationFn: (formData) => contactsApi.create(formData),
+    mutationFn: (formData) => contactApi.submit(formData),
   });
 }

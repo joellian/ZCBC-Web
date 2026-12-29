@@ -51,20 +51,13 @@ export const defaultContent = {
       'Zion Chin Baptist Church was founded by a small group of Chin immigrants who came to the United States seeking religious freedom and a better life for their families. What began as a small prayer group meeting in homes has grown into a thriving congregation.',
     timeline: [
       {
-        year: '2010',
-        event: 'First gathering of Chin families for worship in Florence, Kentucky',
-      },
-      {
-        year: '2012',
-        event: 'Officially established as Zion Chin Baptist Church',
-      },
-      {
         year: '2015',
-        event: 'Moved to our current location at 213 Main Street',
+        event:
+          'Zion Chin Baptist Church was founded, and we held our first gathering for worship in Northern Kentucky',
       },
       {
         year: '2020',
-        event: 'Launched online services to reach our extended community',
+        event: 'Moved to our current location at 213 Main Street in Florence',
       },
       {
         year: 'Present',
@@ -75,54 +68,58 @@ export const defaultContent = {
   whatWeDo: {
     title: 'What We Do',
     subtitle: 'Serving God and Community',
-    ministries: [
-      {
-        name: 'Sunday Worship',
-        description:
-          'Join us every Sunday for powerful worship, prayer, and biblical teaching that will strengthen your faith.',
-        icon: '\u{1F64F}',
-      },
-      {
-        name: 'Sunday School',
-        description:
-          "Bible study classes for all ages, helping everyone grow deeper in their understanding of God's Word.",
-        icon: '\u{1F4D6}',
-      },
-      {
-        name: 'Youth Ministry',
-        description:
-          'Engaging programs for teens to build friendships, explore faith, and develop as young leaders.',
-        icon: '\u{1F465}',
-      },
-      {
-        name: "Children's Ministry",
-        description:
-          'Age-appropriate activities and lessons that help children learn about Jesus in fun and meaningful ways.',
-        icon: '\u{1F476}',
-      },
-      {
-        name: 'Prayer Ministry',
-        description:
-          'Weekly prayer meetings where we intercede for our church, community, and world.',
-        icon: '\u271D\uFE0F',
-      },
-      {
-        name: 'Community Outreach',
-        description:
-          'Serving our neighbors through food drives, community events, and acts of kindness.',
-        icon: '\u2764\uFE0F',
-      },
-    ],
+    // The cards come from the Ministries page (Ministries/ministriesContent.js).
   },
   beliefs: {
     title: 'What We Believe',
+    // Verses are quoted from the English Standard Version. Crossway allows
+    // quoting without permission online as long as each quotation is marked
+    // "(ESV)", so the reference includes it.
     items: [
-      'The Bible is the inspired, infallible Word of God',
-      'There is one God, eternally existing in three persons: Father, Son, and Holy Spirit',
-      'Jesus Christ is the Son of God, born of a virgin, lived a sinless life, died for our sins, and rose again',
-      'Salvation is by grace through faith in Jesus Christ alone',
-      'The Church is the body of Christ, called to worship, fellowship, and witness',
-      'Jesus Christ will return to establish His kingdom and judge the living and the dead',
+      {
+        title: 'The Word of God',
+        statement: 'The Bible is the inspired, infallible Word of God.',
+        verse:
+          'All Scripture is breathed out by God and profitable for teaching, for reproof, for correction, and for training in righteousness.',
+        reference: '2 Timothy 3:16 (ESV)',
+      },
+      {
+        title: 'One God in Three Persons',
+        statement:
+          'There is one God, eternally existing in three persons: Father, Son, and Holy Spirit.',
+        verse:
+          'Go therefore and make disciples of all nations, baptizing them in the name of the Father and of the Son and of the Holy Spirit.',
+        reference: 'Matthew 28:19 (ESV)',
+      },
+      {
+        title: 'Jesus Christ',
+        statement:
+          'Jesus Christ is the Son of God, born of a virgin, lived a sinless life, died for our sins, and rose again.',
+        verse:
+          'Christ died for our sins in accordance with the Scriptures, that he was buried, that he was raised on the third day in accordance with the Scriptures.',
+        reference: '1 Corinthians 15:3–4 (ESV)',
+      },
+      {
+        title: 'Salvation by Grace',
+        statement: 'Salvation is by grace through faith in Jesus Christ alone.',
+        verse:
+          'For by grace you have been saved through faith. And this is not your own doing; it is the gift of God, not a result of works, so that no one may boast.',
+        reference: 'Ephesians 2:8–9 (ESV)',
+      },
+      {
+        title: 'The Church',
+        statement:
+          'The Church is the body of Christ, called to worship, fellowship, and witness.',
+        verse: 'Now you are the body of Christ and individually members of it.',
+        reference: '1 Corinthians 12:27 (ESV)',
+      },
+      {
+        title: "Christ's Return",
+        statement:
+          'Jesus Christ will return to establish His kingdom and judge the living and the dead.',
+        verse: 'Christ Jesus, who is to judge the living and the dead.',
+        reference: '2 Timothy 4:1 (ESV)',
+      },
     ],
   },
 };

@@ -5,8 +5,8 @@ import SocialLinks from './common/SocialLinks';
 
 const QUICK_LINKS = [
   { to: '/about-us', label: 'About Us' },
-  { to: '/sermons', label: 'Sermons' },
-  { to: '/visit-us', label: 'Visit Us' },
+  { to: '/sermons', label: 'Sermons & Worship' },
+  { to: '/im-new', label: "I'm New" },
   { to: '/giving', label: 'Give' },
 ];
 
@@ -21,7 +21,7 @@ const Footer = () => (
             className="footer-logo"
           />
           <h3>{church.name}</h3>
-          <p className="footer-tagline">{church.tagline}</p>
+          <p className="footer-tagline">{church.vision}</p>
         </div>
 
         <div className="footer-column">
@@ -57,7 +57,7 @@ const Footer = () => (
           </Link>
         </div>
 
-        <div className="footer-column">
+        <div className="footer-column footer-quick-links">
           <h4>Quick Links</h4>
           <nav className="footer-nav">
             {QUICK_LINKS.map((link) => (

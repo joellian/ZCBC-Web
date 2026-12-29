@@ -1,0 +1,92 @@
+/* "Next" card at the bottom of each page, above the footer. */
+.next-page {
+  padding: 48px 20px;
+  background: var(--color-surface-subtle);
+}
+
+.next-page-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 26px 32px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 6px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 14px rgba(var(--rgb-navy), 0.07);
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.next-page-link:hover,
+.next-page-link:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(var(--rgb-primary), 0.18);
+}
+
+.next-page-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.next-page-kicker {
+  color: var(--color-accent);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.next-page-label {
+  color: var(--color-heading);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.next-page-description {
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.next-page-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+  font-size: 1.5rem;
+  transition: transform 0.3s ease;
+}
+
+.next-page-link:hover .next-page-arrow {
+  transform: translateX(5px);
+}
+
+@media (max-width: 600px) {
+  .next-page {
+    padding: 32px 16px;
+  }
+
+  .next-page-link {
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .next-page-arrow {
+    width: 44px;
+    height: 44px;
+  }
+}

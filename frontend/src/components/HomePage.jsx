@@ -1,64 +1,54 @@
 import { Link } from 'react-router-dom';
 import './HomePage.css';
 import { church } from '../config/church';
-import { extractText, formatDate, truncate } from '../utils/text';
-import { mediaUrl } from '../utils/media';
-import { useLatestSermon } from '../hooks/queries';
-import ChurchMap from './common/ChurchMap';
+import { weeklyEvents } from '../config/events';
+import { formatDate } from '../utils/text';
+import { useLatestVideos } from '../hooks/queries';
+import { imNew } from './ImNew/imNewContent';
 
-/** Shown when there is no sermon in the CMS yet. */
-const FALLBACK_SERMON = {
-  title: 'Sunday Message',
-  speaker: 'Pastor',
-  dateLabel: 'Join us this Sunday',
-  description:
-    'Experience powerful worship and biblical teaching that will strengthen your faith and encourage your walk with Christ.',
-  thumbnail: null,
-};
-
-// TODO: promote to a Strapi `event` content type so the office can edit these.
-const upcomingEvents = [
-  ...church.services.map((service) => ({
-    id: service.name,
-    title: service.name,
-    date: 'Every Sunday',
-    time: service.time,
-    description: service.description,
-  })),
+/**
+ * Cards for the "New Here?" section. Times come from the church config and
+ * the rest from the I'm New FAQs marked `homeTeaser`, so the home page never
+ * says something different from the I'm New page.
+ */
+const newHereCards = [
   {
-    id: 'prayer-meeting',
-    title: 'Prayer Meeting',
-    date: 'Every Wednesday',
-    time: '7:00 PM',
-    description: 'Come together in prayer for our church and community',
+    title: 'When & Where',
+    text: `Sundays: ${church.services
+      .map((service) => `${service.name} at ${service.time.split(' - ')[0]}`)
+      .join(', ')}. ${church.address.street}, ${church.address.city}.`,
+    to: '/im-new#when-and-where',
   },
+  ...imNew.faqs
+    .filter((faq) => faq.homeTeaser)
+    .map((faq) => ({
+      title: faq.homeTeaser,
+      text: faq.answer,
+      to: faq.step ? '/im-new#first-visit' : '/im-new#common-questions',
+    })),
 ];
 
-const HomePage = () => {
-  const { data: latestSermon, isPending } = useLatestSermon();
+const VIDEO_LABELS = { sermon: 'Latest Message', worship: 'Latest Worship' };
 
-  // Normalise the API shape and the fallback into one object so the card
-  // below is written once instead of twice.
-  const featured = latestSermon
-    ? {
-        title: latestSermon.title,
-        speaker: latestSermon.speaker || 'Pastor',
-        dateLabel: formatDate(latestSermon.date || latestSermon.createdAt),
-        description: truncate(extractText(latestSermon.description)),
-        thumbnail: mediaUrl(latestSermon.thumbnail),
-      }
-    : FALLBACK_SERMON;
+const HomePage = () => {
+  const { data: latestVideos = [], isPending } = useLatestVideos();
 
   return (
     <div className="home-page">
       {/* Hero Section */}
       <section className="hero-section">
-        <div className="hero-overlay"></div>
-        <div className="hero-content">
-          <h1 className="hero-title">JESUS CHRIST TRANSFORMS LIVES</h1>
-          <p className="hero-tagline">{church.tagline}</p>
+        <div className="hero-content glass">
+          <h1 className="hero-title">
+            <span className="hero-verse">“{church.yearlyVerse.text}”</span>
+            <span className="hero-verse-ref">
+              {church.yearlyVerse.reference} ({church.yearlyVerse.translation})
+            </span>
+          </h1>
+          <p className="hero-tagline">
+            <span className="hero-tagline-label">Vision Statement:</span> {church.vision}
+          </p>
           <div className="hero-buttons">
-            <Link to="/visit-us" className="hero-btn primary">
+            <Link to="/im-new" className="hero-btn primary">
               Plan Your Visit
             </Link>
             <a
@@ -71,7 +61,7 @@ const HomePage = () => {
             </a>
           </div>
         </div>
-        <div className="hero-scroll-indicator">
+        <div className="hero-scroll-indicator glass">
           <span>Scroll</span>
           <div className="scroll-arrow"></div>
         </div>
@@ -79,29 +69,67 @@ const HomePage = () => {
 
       {/* Welcome Section */}
       <section className="welcome-section">
+        <div className="section-content welcome-layout">
+          <img
+            src="/home1.jpg"
+            alt="The Zion Chin Baptist Church family, in matching white shirts, gathered on a grassy hill for a group photo"
+            className="welcome-photo"
+            width="1600"
+            height="1066"
+            loading="lazy"
+          />
+          <div className="welcome-body">
+            <h2>Welcome to Our Church</h2>
+            <p className="section-subtitle">A Christ-Centered Community</p>
+            <p className="welcome-text">
+              Zion Chin Baptist Church is a vibrant, faith-filled community of believers
+              united by our love for Jesus Christ and our commitment to serving one
+              another. We are a diverse congregation of families, individuals, and
+              children who have come together to worship, grow, and share the Gospel.
+            </p>
+            <Link to="/about-us" className="section-btn">
+              Learn More About Us
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* New Here? — a preview of the I'm New page */}
+      <section className="new-here-section">
         <div className="section-content">
-          <h2>Welcome to Our Church</h2>
-          <p className="section-subtitle">A Christ-Centered Community</p>
-          <p className="welcome-text">
-            Zion Chin Baptist Church is a vibrant, faith-filled community of believers
-            united by our love for Jesus Christ and our commitment to serving one another.
-            We are a diverse congregation of families, individuals, and children who have
-            come together to worship, grow, and share the Gospel.
+          <h2>New Here?</h2>
+          <p className="section-subtitle">
+            Everything you need to know before your first visit
           </p>
-          <Link to="/about-us" className="section-btn">
-            Learn More About Us
-          </Link>
+
+          <div className="new-here-grid">
+            {newHereCards.map((card) => (
+              <Link key={card.title} to={card.to} className="new-here-card">
+                <h3>{card.title}</h3>
+                <p>{card.text}</p>
+                <span className="new-here-more" aria-hidden="true">
+                  Learn more &rarr;
+                </span>
+              </Link>
+            ))}
+          </div>
+
+          <p className="new-here-explore">
+            <Link to="/im-new">Explore I&rsquo;m New &rarr;</Link>
+          </p>
         </div>
       </section>
 
       {/* Service Times & Location Section */}
       <section className="service-location-section">
         <div className="section-content">
-          <h2>Join Us This Sunday</h2>
-          <p className="section-subtitle">We'd love to see you</p>
+          <div className="photo-heading glass">
+            <h2>Join Us This Sunday</h2>
+            <p className="section-subtitle">We'd love to see you</p>
+          </div>
 
           <div className="service-location-grid">
-            <div className="service-times-card">
+            <div className="service-times-card glass">
               <div className="card-icon">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -122,7 +150,7 @@ const HomePage = () => {
               ))}
             </div>
 
-            <div className="location-card">
+            <div className="location-card glass">
               <div className="card-icon">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -151,63 +179,79 @@ const HomePage = () => {
             </div>
           </div>
 
-          <div className="map-preview">
-            <ChurchMap height={300} rounded />
-          </div>
-
-          <Link to="/visit-us" className="section-btn">
+          <Link to="/im-new" className="section-btn">
             Plan Your Visit
           </Link>
         </div>
       </section>
 
-      {/* Latest Sermon Section */}
-      <section className="latest-sermon-section">
+      {/* Latest sermon and worship videos */}
+      <section className="latest-videos-section">
         <div className="section-content">
-          <h2>Latest Message</h2>
-          <p className="section-subtitle">Catch up on our most recent sermon</p>
+          <h2>Sermons &amp; Worship</h2>
+          <p className="section-subtitle">Watch our most recent message and worship</p>
 
-          {isPending ? (
-            <div className="sermon-loading">Loading...</div>
-          ) : (
-            <div className="sermon-card">
-              <div className="sermon-thumbnail">
-                {featured.thumbnail ? (
-                  <img src={featured.thumbnail} alt={featured.title} />
-                ) : (
-                  <div className="sermon-thumbnail-placeholder">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      width="64"
-                      height="64"
-                      aria-hidden="true"
-                    >
-                      <path d="M8 5v14l11-7z" />
-                    </svg>
-                  </div>
-                )}
+          {isPending && <div className="videos-loading">Loading...</div>}
+
+          {!isPending && latestVideos.length > 0 && (
+            <>
+              <div className="latest-videos-grid">
+                {latestVideos.map((video) => (
+                  <Link
+                    key={video.id}
+                    to={`/sermons?v=${video.id}`}
+                    className="latest-video-card"
+                  >
+                    <span className="latest-video-thumb">
+                      <img src={video.thumbnail} alt="" loading="lazy" />
+                      <span className="latest-video-play">
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          width="32"
+                          height="32"
+                          aria-hidden="true"
+                        >
+                          <path d="M8 5v14l11-7z" />
+                        </svg>
+                      </span>
+                    </span>
+                    <span className="latest-video-info">
+                      <span className="latest-video-label">
+                        {VIDEO_LABELS[video.type]}
+                      </span>
+                      <h3>{video.title}</h3>
+                      <span className="latest-video-date">
+                        {formatDate(video.publishedAt)}
+                      </span>
+                    </span>
+                  </Link>
+                ))}
               </div>
-              <div className="sermon-info">
-                <h3>{featured.title}</h3>
-                <p className="sermon-speaker">{featured.speaker}</p>
-                <p className="sermon-date">{featured.dateLabel}</p>
-                {featured.description && (
-                  <p className="sermon-description">{featured.description}</p>
-                )}
-              </div>
-            </div>
+              <Link to="/sermons" className="section-btn">
+                See All Videos
+              </Link>
+            </>
           )}
 
-          <div className="sermon-buttons">
-            <Link to="/sermons" className="section-btn">
-              Watch Now
-            </Link>
-            <Link to="/sermons" className="section-btn secondary">
-              Browse All Sermons
-            </Link>
-          </div>
+          {/* No videos, or they can't be loaded: say so rather than showing
+              made-up ones. */}
+          {!isPending && latestVideos.length === 0 && (
+            <>
+              <p className="videos-empty">
+                Our latest videos aren&rsquo;t available here right now. You can find them
+                on our YouTube channel.
+              </p>
+              <a
+                href={church.social.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="section-btn"
+              >
+                Visit Our YouTube Channel
+              </a>
+            </>
+          )}
         </div>
       </section>
 
@@ -218,19 +262,23 @@ const HomePage = () => {
           <p className="section-subtitle">What's happening at ZCBC</p>
 
           <div className="events-grid">
-            {upcomingEvents.map((event) => (
-              <div key={event.id} className="event-card">
+            {weeklyEvents.map((event) => (
+              <div key={event.name} className="event-card">
                 <div className="event-date-badge">
-                  <span className="event-day">{event.date}</span>
+                  <span className="event-day">Every {event.day}</span>
                 </div>
                 <div className="event-details">
-                  <h3>{event.title}</h3>
+                  <h3>{event.name}</h3>
                   <p className="event-time">{event.time}</p>
                   <p className="event-description">{event.description}</p>
                 </div>
               </div>
             ))}
           </div>
+
+          <Link to="/events" className="section-btn">
+            See All Events
+          </Link>
         </div>
       </section>
 
@@ -306,14 +354,14 @@ const HomePage = () => {
       {/* Give Section */}
       <section className="give-section">
         <div className="section-content">
-          <div className="give-content">
+          <div className="give-content glass">
             <h2>Support Our Mission</h2>
             <p className="give-text">
               Your generosity helps us spread the love of Christ, serve our community, and
               support missions around the world. Every gift makes a difference.
             </p>
-            <Link to="/giving" className="section-btn give-btn">
-              Give Online
+            <Link to="/giving" className="section-btn">
+              Ways to Give
             </Link>
           </div>
         </div>

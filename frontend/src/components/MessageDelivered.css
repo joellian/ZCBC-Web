@@ -1,0 +1,131 @@
+/* Contact form confirmation pop-up. App.css already cuts every animation short
+   for visitors who ask for reduced motion. */
+.message-delivered {
+  margin: auto; /* App.css resets margins, which would pin it to the corner */
+  width: min(440px, calc(100vw - 32px));
+  border: none;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 24px 60px rgba(var(--rgb-navy), 0.35);
+  animation: delivered-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.message-delivered::backdrop {
+  background: rgba(9, 24, 56, 0.6);
+  animation: delivered-fade 0.3s ease both;
+}
+
+.delivered-panel {
+  padding: 40px 32px 32px;
+  text-align: center;
+  border-top: 6px solid var(--color-primary);
+}
+
+.delivered-check {
+  width: 84px;
+  height: 84px;
+  margin-bottom: 20px;
+  fill: none;
+  stroke: #2e9e5b; /* success green */
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The ring draws itself, then the tick. */
+.delivered-check circle,
+.delivered-check path {
+  stroke-dasharray: 1;
+  animation: delivered-draw 0.6s ease-out 0.2s both;
+}
+
+.delivered-check path {
+  animation-duration: 0.35s;
+  animation-delay: 0.75s;
+}
+
+.message-delivered h2 {
+  color: var(--color-heading);
+  font-size: 1.6rem;
+  margin: 0 0 12px;
+}
+
+.message-delivered p {
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 0 0 26px;
+  overflow-wrap: anywhere;
+}
+
+.message-delivered button {
+  min-width: 140px;
+  padding: 12px 32px;
+  border: none;
+  border-radius: 50px;
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+  font: inherit;
+  font-weight: 600;
+}
+
+.message-delivered button:hover {
+  background: var(--color-primary-dark);
+}
+
+/* Phones: a compact card, so the page stays visible around it. */
+@media (max-width: 600px) {
+  .message-delivered {
+    width: min(290px, calc(100vw - 48px));
+  }
+
+  .delivered-panel {
+    padding: 18px 18px 16px;
+    border-top-width: 4px;
+  }
+
+  .delivered-check {
+    width: 46px;
+    height: 46px;
+    margin-bottom: 8px;
+  }
+
+  .message-delivered h2 {
+    font-size: 1.15rem;
+    margin-bottom: 6px;
+  }
+
+  .message-delivered p {
+    font-size: 0.9rem;
+    line-height: 1.45;
+    margin-bottom: 14px;
+  }
+
+  .message-delivered button {
+    min-width: 110px;
+    min-height: 44px;
+    padding: 8px 24px;
+  }
+}
+
+@keyframes delivered-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.9);
+  }
+}
+
+@keyframes delivered-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes delivered-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

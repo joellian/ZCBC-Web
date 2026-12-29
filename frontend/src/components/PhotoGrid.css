@@ -1,0 +1,111 @@
+/* Photo grid with a full-size viewer, for ministries and special events. */
+.album-more {
+  padding: 8px 22px;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 600;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.album-more:hover {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-dark);
+}
+
+.album-more {
+  margin-top: 32px;
+}
+
+.album-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.album-photo {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-tint);
+  overflow: hidden;
+}
+
+.album-photo img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.album-photo:hover img {
+  transform: scale(1.04);
+}
+
+/* Enlarged photo */
+.photo-viewer {
+  max-width: 94vw;
+  max-height: 94vh;
+  margin: auto;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: #0b1324;
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.photo-viewer::backdrop {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.photo-viewer img {
+  width: auto;
+  height: auto;
+  max-width: 94vw;
+  max-height: calc(94vh - 68px);
+  margin: 0 auto;
+}
+
+.photo-viewer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 14px;
+}
+
+.photo-viewer-bar span {
+  min-width: 80px;
+}
+
+.photo-viewer-bar button {
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.photo-viewer-bar button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.photo-viewer button:focus-visible {
+  outline-color: #ffffff;
+}
+
+@media (max-width: 768px) {
+  .album-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+}

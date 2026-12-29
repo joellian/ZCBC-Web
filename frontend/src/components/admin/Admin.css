@@ -322,3 +322,9 @@
     padding: 20px 12px 48px;
   }
 }
+
+/* The public site's display serif is for visitors; admin screens stay plain. */
+.admin-shell :is(h1, h2, h3),
+.admin-login :is(h1, h2, h3) {
+  font-family: inherit;
+}

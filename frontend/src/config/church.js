@@ -11,7 +11,18 @@
 export const church = {
   name: 'Zion Chin Baptist Church',
   shortName: 'ZCBC',
-  tagline: 'A place to belong. A place to grow.',
+  /** Shown on the home page and About Us, and in the footer. */
+  vision: 'To be a good disciple of Christ.',
+
+  /**
+   * The church's yearly verse, chosen every two years. Shown as the home page
+   * hero title. Translation: English Standard Version (ESV).
+   */
+  yearlyVerse: {
+    text: 'But seek first the kingdom of God and his righteousness, and all these things will be added to you.',
+    reference: 'Matthew 6:33',
+    translation: 'ESV',
+  },
 
   address: {
     street: '213 Main Street',
@@ -24,11 +35,10 @@ export const church = {
   },
 
   contact: {
-    email: 'info@zcbcflorence.org',
-    phone: '(859) 555-0123',
+    email: 'zcbcky2015@gmail.com',
+    phone: '(513) 448-7260',
     /** E.164-ish, for tel: links */
-    phoneHref: '+18595550123',
-    officeHours: 'Sun 11am-5pm',
+    phoneHref: '+15134487260',
     responseTime: "We'll respond within 24-48 hours",
   },
 
@@ -42,6 +52,23 @@ export const church = {
       name: 'Church Service',
       time: '2:00 PM - 4:00 PM',
       description: 'Worship, prayer, and message',
+    },
+  ],
+
+  /** Weekday gatherings. Kept apart from `services`, which pages list as Sunday. */
+  midweek: [
+    {
+      name: 'Bible Study',
+      day: 'Wednesday',
+      time: '7:00 PM',
+      description: 'Come together to study the Bible as a church family',
+    },
+    {
+      name: 'Friday Night Service',
+      day: 'Friday',
+      time: '7:00 PM',
+      description:
+        'Our departments take turns leading, so each week is a little different',
     },
   ],
 

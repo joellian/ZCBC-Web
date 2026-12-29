@@ -6,20 +6,32 @@
    ========================================================================= */
 :root {
   /* Brand */
-  --color-primary: #c25051;
-  --color-primary-dark: #a84747;
-  --color-primary-darker: #8a3939;
+  --color-primary: #9b1b3b; /* burgundy */
+  --color-primary-dark: #7e1630;
+  --color-primary-darker: #611125;
   --color-navy: #092352;
   /* Pale blue-gray of the continents on the church logo's globe */
   --color-globe: #d6deec;
 
   /* RGB triplets, for composing translucent variants:
      rgba(var(--rgb-primary), 0.3) */
-  --rgb-primary: 194, 80, 81;
+  --rgb-primary: 155, 27, 59;
   --rgb-navy: 9, 35, 82;
+
+  /* Roles. Use these for text and icons, so they stay readable in dark mode:
+     accent for burgundy text, heading for navy text, on-dark for white text on
+     burgundy, navy or a photo. Filled buttons use --color-primary in both. */
+  --color-accent: var(--color-primary);
+  --color-accent-strong: var(--color-primary-dark);
+  --color-heading: var(--color-navy);
+  --color-on-dark: #ffffff;
+  --color-bar: var(--color-globe); /* header and footer */
+  --rgb-accent: var(--rgb-primary);
+  --rgb-heading: var(--rgb-navy);
 
   /* Surfaces */
   --color-surface: #ffffff;
+  --rgb-surface: 255, 255, 255;
   --color-surface-subtle: #fafafa;
   --color-surface-muted: #f8f9fa;
   --color-surface-tint: #fdf5f5;
@@ -44,14 +56,59 @@
   --color-success-border: #c3e6cb;
   --color-accent-green: #4caf50;
 
+  /* Fonts, loaded in index.html. Display matches the church name in the header;
+     the utility bar uses Marcellus, which stays clear at small sizes. */
+  --font-display: 'Cinzel', Georgia, serif;
+  --font-utility: 'Marcellus', Georgia, serif;
+
   /* Layout */
   --content-max-width: 1200px;
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 16px;
 
+  /* Real heights of the site header and of its top (utility) bar; NavBar.jsx
+     keeps both up to date. The offset is how much of the header stays on screen
+     while scrolling: sections use it to stop below the header. */
+  --header-height: 176px;
+  --utility-height: 98px;
+  --header-offset: var(--header-height);
+
   /* Touch target minimum (WCAG 2.5.5) */
   --touch-target: 44px;
+}
+
+/* On phones the top bar scrolls away (see NavBar.css). */
+@media (max-width: 768px) {
+  :root {
+    --header-offset: calc(var(--header-height) - var(--utility-height));
+  }
+}
+
+/* Dark mode: hooks/useTheme.js puts data-theme on <html>, on public pages only. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-accent: #f49ab0;
+  --color-accent-strong: #ffc0cf;
+  --color-heading: #f1f4fa;
+  --color-bar: #18253f;
+  --rgb-accent: 244, 154, 176;
+  --rgb-heading: 241, 244, 250;
+
+  --color-surface: #111b30;
+  --rgb-surface: 17, 27, 48;
+  --color-surface-subtle: #0b1324;
+  --color-surface-muted: #0b1324;
+  --color-surface-tint: #223152;
+
+  --color-text: #d5dcea;
+  --color-text-muted: #a3afc6;
+  --color-placeholder: #8592ab;
+
+  --color-border: #2b3957;
+  --color-border-strong: #3d4d70;
+  --color-divider: #2b3957;
 }
 
 /* =========================================================================
@@ -75,11 +132,74 @@ html,
 body {
   width: 100%;
   height: 100%;
-  overflow-x: hidden;
+  background: var(--color-surface);
 }
 
+/* Only on body, never on html too: with both set, body becomes its own scroll
+   container and window.scrollTo() (ScrollToTop.jsx) silently does nothing. */
 body {
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
+}
+
+/* Frosted glass for cards over a photo: the photo shows through, blurred. Text
+   colors step up a shade so they stay readable whatever is behind them. */
+.glass {
+  --color-accent: var(--color-accent-strong);
+  --color-text-muted: var(--color-text);
+
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(var(--rgb-surface), 0.68);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+}
+
+:root[data-theme='dark'] .glass {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(var(--rgb-surface), 0.7);
+}
+
+/* Solid again where blur isn't supported or the visitor asks for less
+   transparency. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  :root[data-theme='dark'] .glass {
+    background: var(--color-surface);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  :root[data-theme='dark'] .glass {
+    background: var(--color-surface);
+  }
+}
+
+/* Photo headers slide up under the see-through site header. The spacer keeps
+   their text below it. (The home page hero does the same in HomePage.css.) */
+.under-header {
+  margin-top: calc(var(--header-height) * -1);
+}
+
+.under-header::before {
+  content: '';
+  display: block;
+  height: var(--header-height);
+}
+
+/* Card for page-header text over a photo. Use it with .glass. */
+.photo-card {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 36px 40px;
+  border-radius: 24px;
+}
+
+@media (max-width: 768px) {
+  .photo-card {
+    padding: 28px 20px;
+  }
 }
 
 #root {
@@ -139,6 +259,12 @@ select {
 /* =========================================================================
    Responsive typography
    ========================================================================= */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
 h1 {
   font-size: clamp(2rem, 5vw, 3rem);
   line-height: 1.2;
@@ -175,7 +301,7 @@ p {
   text-align: center;
   padding: 60px 40px;
   font-size: 1.2rem;
-  color: var(--color-primary);
+  color: var(--color-accent);
   background: var(--color-surface);
   min-height: 50vh;
   display: flex;
@@ -214,7 +340,7 @@ p {
    Accessibility & motion
    ========================================================================= */
 *:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 

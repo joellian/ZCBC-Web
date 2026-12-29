@@ -14,7 +14,9 @@ const ScrollToTop = () => {
 
   useEffect(() => {
     if (!hash) {
-      window.scrollTo(0, 0);
+      // 'instant' overrides the site-wide smooth scrolling, so a new page
+      // opens at its top instead of visibly scrolling up to it.
+      window.scrollTo({ top: 0, behavior: 'instant' });
       return;
     }
 

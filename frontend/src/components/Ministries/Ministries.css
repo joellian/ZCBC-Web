@@ -1,0 +1,261 @@
+/* =========================================================================
+   Ministries page (/ministries).
+   Everything is scoped under .ministries and resolves to tokens in App.css.
+   ========================================================================= */
+.ministries {
+  width: 100%;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.ministries-container {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+/* -------------------------------------------------------------------------
+   Hero
+   ------------------------------------------------------------------------- */
+.ministries-hero {
+  padding: 96px 0 72px;
+  text-align: center;
+  background: url('/green1.jpg') center / cover no-repeat;
+}
+
+.ministries-hero h1 {
+  color: var(--color-heading);
+  margin: 0 0 14px 0;
+}
+
+.ministries-intro {
+  max-width: 680px;
+  margin: 0 auto;
+  color: var(--color-text);
+  font-size: clamp(1.05rem, 2vw, 1.2rem);
+  line-height: 1.6;
+}
+
+/* Quick links to each section. */
+.ministries-jump {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 36px;
+}
+
+.ministries-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target, 44px);
+  padding: 8px 22px;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.ministries-jump a:hover,
+.ministries-jump a:focus-visible {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-dark);
+}
+
+/* -------------------------------------------------------------------------
+   Ministry sections
+   ------------------------------------------------------------------------- */
+.ministry-section {
+  padding: 72px 0;
+  /* Keep the heading clear of the sticky site header after a menu jump. */
+  scroll-margin-top: var(--header-offset);
+}
+
+.ministry-section.alt {
+  background: var(--color-surface-subtle);
+}
+
+.ministry-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 56px;
+  align-items: start;
+}
+
+.ministry-heading {
+  padding-left: 22px;
+  border-left: 5px solid var(--color-primary);
+}
+
+.ministry-eyebrow {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.ministry-heading h2 {
+  color: var(--color-heading);
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 10px 0;
+}
+
+.ministry-tagline {
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.ministry-description {
+  font-size: 1.1rem;
+  line-height: 1.8;
+  margin: 0 0 24px 0;
+}
+
+.ministry-highlights {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ministry-highlights li {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(var(--rgb-accent), 0.08);
+  border: 1px solid rgba(var(--rgb-accent), 0.2);
+  color: var(--color-accent-strong);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.ministry-link {
+  display: inline-block;
+  margin-top: 24px;
+  color: var(--color-accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ministry-link:hover {
+  text-decoration: underline;
+}
+
+/* -------------------------------------------------------------------------
+   Call to action
+   ------------------------------------------------------------------------- */
+.ministries-cta {
+  padding: 72px 0;
+  text-align: center;
+  background: var(--color-navy);
+  color: var(--color-on-dark);
+}
+
+.ministries-cta h2 {
+  color: var(--color-on-dark);
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  margin: 0 0 12px 0;
+}
+
+.ministries-cta p {
+  max-width: 560px;
+  margin: 0 auto 28px;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.ministries-cta-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.ministries-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 28px;
+  border-radius: 25px;
+  border: 2px solid var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.ministries-btn:hover {
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  transform: translateY(-2px);
+}
+
+.ministries-btn.outline {
+  background: transparent;
+  border-color: var(--color-on-dark);
+}
+
+.ministries-btn.outline:hover {
+  background: var(--color-on-dark);
+  border-color: var(--color-on-dark);
+  color: var(--color-navy);
+}
+
+/* -------------------------------------------------------------------------
+   Responsive
+   ------------------------------------------------------------------------- */
+/* Photos from Google Drive. One photo fills the row; two or more sit in pairs. */
+.ministry-body .album-grid {
+  grid-template-columns: repeat(2, 1fr);
+  margin-top: 28px;
+}
+
+.ministry-body .album-grid li:only-child {
+  grid-column: 1 / -1;
+}
+
+.ministry-body .album-photo img {
+  aspect-ratio: 3 / 2;
+}
+
+@media (max-width: 768px) {
+  .ministries-container {
+    padding: 0 16px;
+  }
+
+  .ministries-hero {
+    padding: 64px 0 48px;
+  }
+
+  .ministry-section,
+  .ministries-cta {
+    padding: 48px 0;
+  }
+
+  .ministry-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .ministry-description {
+    font-size: 1.02rem;
+  }
+}

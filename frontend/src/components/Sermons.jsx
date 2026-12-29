@@ -1,151 +1,236 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import './Sermons.css';
-import { extractText, formatDate } from '../utils/text';
-import { mediaUrl } from '../utils/media';
-import { useSermons } from '../hooks/queries';
+import { church } from '../config/church';
+import { formatDate } from '../utils/text';
+import { useVideos } from '../hooks/queries';
 
+/** Cards shown at first, and how many more each "Show more" reveals. */
+const PAGE_SIZE = 12;
+
+const channelUrl = church.social.youtube;
+
+const FILTERS = [
+  { value: 'all', label: 'All' },
+  { value: 'sermon', label: 'Sermons' },
+  { value: 'worship', label: 'Praise & Worship' },
+];
+
+const TYPE_LABELS = { sermon: 'Sermon', worship: 'Praise & Worship' };
+const LATEST_LABELS = { sermon: 'Latest Message', worship: 'Latest Worship' };
+
+const embedUrl = (id, autoplay) =>
+  `https://www.youtube-nocookie.com/embed/${id}?rel=0${autoplay ? '&autoplay=1' : ''}`;
+
+const PlayIcon = () => (
+  <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
+    <path d="M8 5v14l11-7z" />
+  </svg>
+);
+
+/**
+ * Sermons & Worship: videos from the church's two YouTube playlists. The newest
+ * sermon leads, even when a worship video is newer. Choosing a card plays it and
+ * puts its id in the URL (?v=…) so the page can be shared at that video.
+ */
 const Sermons = () => {
-  const [selectedSeries, setSelectedSeries] = useState('all');
+  const { data: videos = [], isPending, error } = useVideos();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [filter, setFilter] = useState('all');
+  // Only autoplay after a visitor picks a video, never on page load.
+  const [autoplay, setAutoplay] = useState(false);
+  const playerRef = useRef(null);
 
-  // Already sorted newest-first by Strapi.
-  const { data: sermons = [], isPending, error } = useSermons();
+  const lead = videos.find((v) => v.type === 'sermon') ?? videos[0];
+  const requestedId = searchParams.get('v');
+  const current = videos.find((v) => v.id === requestedId) ?? lead;
+  const isLead = current?.id === lead?.id;
 
-  const seriesList = [...new Set(sermons.map((s) => s.series).filter(Boolean))];
+  // "All" leaves out the lead video, which is already in the player.
+  const listed =
+    filter === 'all'
+      ? videos.filter((v) => v.id !== lead?.id)
+      : videos.filter((v) => v.type === filter);
+  const hasBothTypes = new Set(videos.map((v) => v.type)).size > 1;
 
-  const filteredSermons =
-    selectedSeries === 'all'
-      ? sermons
-      : sermons.filter((s) => s.series === selectedSeries);
+  const playVideo = (id) => {
+    setAutoplay(true);
+    setSearchParams(id === lead.id ? {} : { v: id });
+  };
 
-  const featuredSermon = sermons[0];
+  // Bring the player into view whenever a different video is chosen.
+  useEffect(() => {
+    if (autoplay)
+      playerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [current?.id, autoplay]);
 
-  if (isPending) return <div className="loading">Loading sermons...</div>;
-  if (error) return <div className="error">{error.message}</div>;
+  if (isPending) return <div className="loading">Loading videos...</div>;
+
+  if (!lead) {
+    return (
+      <div className="sermons-page">
+        <section className="sermons-unavailable">
+          <h1>Sermons &amp; Worship</h1>
+          <p>
+            {error
+              ? "We couldn't load our videos right now."
+              : 'No videos have been posted here yet.'}{' '}
+            You can find us on our YouTube channel.
+          </p>
+          <a
+            href={channelUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-primary"
+          >
+            Visit our YouTube channel
+          </a>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="sermons-page">
-      {/* Featured Sermon */}
-      {featuredSermon && (
-        <section className="featured-sermon">
-          <div className="featured-content">
-            <span className="featured-label">Latest Message</span>
-            <h2>{featuredSermon.title}</h2>
-            <div className="sermon-meta">
-              <span className="sermon-speaker">{featuredSermon.speaker}</span>
-              <span className="sermon-date">{formatDate(featuredSermon.date)}</span>
-              {featuredSermon.series && (
-                <span className="sermon-series">{featuredSermon.series}</span>
-              )}
-            </div>
-            {featuredSermon.description && (
-              <p className="sermon-description">
-                {extractText(featuredSermon.description)}
-              </p>
+      {/* Player */}
+      <section className="sermon-player-section" ref={playerRef}>
+        <div className="sermons-container">
+          <div className="player-heading">
+            <span className="featured-label">
+              {isLead ? LATEST_LABELS[lead.type] : TYPE_LABELS[current.type]}
+            </span>
+            {!isLead && (
+              <button
+                type="button"
+                className="back-to-latest"
+                onClick={() => playVideo(lead.id)}
+              >
+                Back to {LATEST_LABELS[lead.type].toLowerCase()}
+              </button>
             )}
-            <div className="sermon-actions">
-              {featuredSermon.video_url && (
-                <a
-                  href={featuredSermon.video_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-primary"
-                >
-                  Watch Video
-                </a>
-              )}
-              {featuredSermon.audio_url && (
-                <a
-                  href={featuredSermon.audio_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-secondary"
-                >
-                  Listen to Audio
-                </a>
-              )}
+          </div>
+
+          <div className="player-frame">
+            <iframe
+              key={current.id}
+              src={embedUrl(current.id, autoplay)}
+              title={current.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          </div>
+
+          <div className="player-details">
+            <div className="player-text">
+              <h1>{current.title}</h1>
+              <time dateTime={current.publishedAt}>
+                {formatDate(current.publishedAt)}
+              </time>
+            </div>
+            <div className="player-actions">
+              <a
+                href={`https://www.youtube.com/watch?v=${current.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary"
+              >
+                Watch on YouTube
+              </a>
+              <a
+                href={`${channelUrl}?sub_confirmation=1`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary"
+              >
+                Subscribe
+              </a>
             </div>
           </div>
-          {featuredSermon.thumbnail && (
-            <div className="featured-thumbnail">
-              <img src={mediaUrl(featuredSermon.thumbnail)} alt={featuredSermon.title} />
+        </div>
+      </section>
+
+      {/* More videos */}
+      {videos.length > 1 && (
+        <section className="previous-sermons">
+          <div className="sermons-container">
+            <div className="previous-heading">
+              <h2>More Videos</h2>
+              {hasBothTypes && (
+                <div className="video-filter" role="group" aria-label="Show">
+                  {FILTERS.map(({ value, label }) => (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={filter === value}
+                      onClick={() => {
+                        setFilter(value);
+                        setVisibleCount(PAGE_SIZE);
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
-          )}
+
+            <ul className="video-grid">
+              {listed.slice(0, visibleCount).map((video) => {
+                const playing = video.id === current.id;
+                return (
+                  <li key={video.id}>
+                    <button
+                      type="button"
+                      className={`video-card${playing ? ' is-playing' : ''}`}
+                      onClick={() => playVideo(video.id)}
+                      aria-current={playing ? 'true' : undefined}
+                    >
+                      <span className="video-thumb">
+                        <img src={video.thumbnail} alt="" loading="lazy" />
+                        <span className="video-play">
+                          <PlayIcon />
+                        </span>
+                        {playing && (
+                          <span className="now-playing-badge">Now Playing</span>
+                        )}
+                      </span>
+                      <span className="video-info">
+                        <span className="video-title">{video.title}</span>
+                        <time dateTime={video.publishedAt}>
+                          {formatDate(video.publishedAt)}
+                        </time>
+                        <span className="video-type">{TYPE_LABELS[video.type]}</span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="previous-footer">
+              {visibleCount < listed.length && (
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
+                >
+                  Show more
+                </button>
+              )}
+              <a
+                href={channelUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="channel-link"
+              >
+                See all videos on YouTube
+              </a>
+            </div>
+          </div>
         </section>
       )}
-
-      {/* Filter Section */}
-      {seriesList.length > 0 && (
-        <div className="sermons-filter">
-          <label htmlFor="series-filter">Filter by Series:</label>
-          <select
-            id="series-filter"
-            value={selectedSeries}
-            onChange={(e) => setSelectedSeries(e.target.value)}
-          >
-            <option value="all">All Sermons</option>
-            {seriesList.map((series) => (
-              <option key={series} value={series}>
-                {series}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-
-      {/* Sermons Grid */}
-      <section className="sermons-grid-section">
-        <h2>All Messages</h2>
-        {filteredSermons.length === 0 ? (
-          <p className="no-sermons">No sermons found. Check back soon!</p>
-        ) : (
-          <div className="sermons-grid">
-            {filteredSermons.map((sermon) => (
-              <div key={sermon.documentId} className="sermon-card">
-                {sermon.thumbnail && (
-                  <div className="sermon-thumbnail">
-                    <img src={mediaUrl(sermon.thumbnail)} alt={sermon.title} />
-                  </div>
-                )}
-                <div className="sermon-info">
-                  <h3>{sermon.title}</h3>
-                  <div className="sermon-meta">
-                    <span className="sermon-speaker">{sermon.speaker}</span>
-                    <span className="sermon-date">{formatDate(sermon.date)}</span>
-                  </div>
-                  {sermon.series && (
-                    <span className="sermon-series-tag">{sermon.series}</span>
-                  )}
-                  {sermon.scripture && (
-                    <p className="sermon-scripture">{sermon.scripture}</p>
-                  )}
-                  <div className="sermon-actions">
-                    {sermon.video_url && (
-                      <a
-                        href={sermon.video_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-small"
-                      >
-                        Watch
-                      </a>
-                    )}
-                    {sermon.audio_url && (
-                      <a
-                        href={sermon.audio_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-small btn-outline"
-                      >
-                        Listen
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
     </div>
   );
 };

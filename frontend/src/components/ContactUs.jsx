@@ -4,14 +4,23 @@ import { church } from '../config/church';
 import { useSubmitContact } from '../hooks/mutations';
 import ChurchMap from './common/ChurchMap';
 import SocialLinks from './common/SocialLinks';
+import MessageDelivered from './MessageDelivered';
 
-const EMPTY_FORM = { name: '', email: '', phone: '', subject: '', message: '' };
+/** `website` is a trap for bots: people never see it, so it stays empty. */
+const EMPTY_FORM = {
+  name: '',
+  email: '',
+  phone: '',
+  subject: '',
+  message: '',
+  website: '',
+};
 
 const ContactUs = () => {
   const [formData, setFormData] = useState(EMPTY_FORM);
 
-  // isPending / isSuccess / isError replace the three pieces of state the
-  // component used to track by hand.
+  // Who the pop-up thanks: { name, email } after a delivered message, else null.
+  const [delivered, setDelivered] = useState(null);
   const submitContact = useSubmitContact();
 
   const handleChange = (e) => {
@@ -22,12 +31,23 @@ const ContactUs = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     submitContact.mutate(formData, {
-      onSuccess: () => setFormData(EMPTY_FORM),
+      onSuccess: () => {
+        setDelivered({ name: formData.name.trim(), email: formData.email.trim() });
+        setFormData(EMPTY_FORM);
+      },
     });
   };
 
+  // 400 and 429 explain what the visitor can fix; anything else is our problem.
+  const errorStatus = submitContact.error?.status;
+  const canFix = errorStatus === 400 || errorStatus === 429;
+
   return (
     <div className="contact-us-page">
+      {delivered && (
+        <MessageDelivered {...delivered} onClose={() => setDelivered(null)} />
+      )}
+
       {/* Contact Content Section */}
       <div className="contact-content">
         <div className="contact-container">
@@ -95,7 +115,6 @@ const ContactUs = () => {
                   <p>
                     <a href={`tel:${church.contact.phoneHref}`}>{church.contact.phone}</a>
                   </p>
-                  <p className="info-note">{church.contact.officeHours}</p>
                 </div>
               </div>
 
@@ -121,34 +140,26 @@ const ContactUs = () => {
                 </div>
               </div>
             </div>
-
-            {/* Social Links */}
-            <div className="social-section">
-              <h4>Follow Us</h4>
-              <SocialLinks
-                className="social-links"
-                linkClassName="social-link"
-                size={24}
-              />
-            </div>
           </div>
 
           {/* Contact Form */}
-          <div className="contact-form">
-            <div className="form-header">
-              <h2>Send us a Message</h2>
-              {submitContact.isSuccess && (
-                <div className="status-message success" role="status">
-                  Thank you! Your message has been sent successfully.
-                </div>
-              )}
-              {submitContact.isError && (
-                <div className="status-message error" role="alert">
-                  Sorry, there was an error sending your message. Please try again.
-                </div>
-              )}
-            </div>
-            <form onSubmit={handleSubmit}>
+          <div className="contact-message">
+            <h2>Send us a Message</h2>
+            <p className="info-subtitle">We&rsquo;d love to hear from you</p>
+
+            <form className="contact-form" onSubmit={handleSubmit}>
+              <div className="form-trap" aria-hidden="true">
+                <label htmlFor="website">Leave this empty</label>
+                <input
+                  type="text"
+                  id="website"
+                  name="website"
+                  value={formData.website}
+                  onChange={handleChange}
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </div>
               <div className="form-row">
                 <div className="form-group">
                   <label htmlFor="name">Your Name *</label>
@@ -156,6 +167,8 @@ const ContactUs = () => {
                     type="text"
                     id="name"
                     name="name"
+                    maxLength={100}
+                    autoComplete="name"
                     value={formData.name}
                     onChange={handleChange}
                     placeholder="Enter your full name"
@@ -168,6 +181,8 @@ const ContactUs = () => {
                     type="email"
                     id="email"
                     name="email"
+                    maxLength={254}
+                    autoComplete="email"
                     value={formData.email}
                     onChange={handleChange}
                     placeholder="Enter your email address"
@@ -182,6 +197,8 @@ const ContactUs = () => {
                     type="tel"
                     id="phone"
                     name="phone"
+                    maxLength={40}
+                    autoComplete="tel"
                     value={formData.phone}
                     onChange={handleChange}
                     placeholder="Enter your phone number"
@@ -193,17 +210,19 @@ const ContactUs = () => {
                     type="text"
                     id="subject"
                     name="subject"
+                    maxLength={150}
                     value={formData.subject}
                     onChange={handleChange}
                     placeholder="What is this about?"
                   />
                 </div>
               </div>
-              <div className="form-group">
+              <div className="form-group message-group">
                 <label htmlFor="message">Your Message *</label>
                 <textarea
                   id="message"
                   name="message"
+                  maxLength={5000}
                   value={formData.message}
                   onChange={handleChange}
                   placeholder="How can we help you?"
@@ -219,8 +238,33 @@ const ContactUs = () => {
                 >
                   {submitContact.isPending ? 'Sending...' : 'Send Message'}
                 </button>
+                {submitContact.isError && (
+                  <div className="status-message error" role="alert">
+                    {canFix ? (
+                      submitContact.error.message
+                    ) : (
+                      <>
+                        Sorry, we couldn&rsquo;t send your message. Please try again, or
+                        email us at{' '}
+                        <a href={`mailto:${church.contact.email}`}>
+                          {church.contact.email}
+                        </a>
+                        .
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
             </form>
+
+            <div className="social-section">
+              <h3>Follow Us</h3>
+              <SocialLinks
+                className="social-links"
+                linkClassName="social-link"
+                size={24}
+              />
+            </div>
           </div>
         </div>
       </div>

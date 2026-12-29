@@ -38,6 +38,10 @@
         "archived"
       ],
       "default": "new"
+    },
+    "emailed": {
+      "type": "boolean",
+      "default": false
     }
   }
 }

@@ -10,10 +10,12 @@ import NotFound from './components/NotFound';
 // Public pages
 const HomePage = lazy(() => import('./components/HomePage'));
 const AboutUs = lazy(() => import('./components/AboutUs'));
-const VisitInfo = lazy(() => import('./components/VisitInfo'));
+const ImNew = lazy(() => import('./components/ImNew/ImNew'));
 const ContactUs = lazy(() => import('./components/ContactUs'));
 const Giving = lazy(() => import('./components/Giving'));
 const Sermons = lazy(() => import('./components/Sermons'));
+const Events = lazy(() => import('./components/Events'));
+const Ministries = lazy(() => import('./components/Ministries/Ministries'));
 
 // Admin — lazy so visitors never download it.
 const Login = lazy(() => import('./components/admin/Login'));
@@ -35,10 +37,15 @@ const App = () => (
             <Route element={<PublicLayout />}>
               <Route path="/" element={<HomePage />} />
               <Route path="/about-us" element={<AboutUs />} />
-              <Route path="/visit-us" element={<VisitInfo />} />
+              <Route path="/im-new" element={<ImNew />} />
+              {/* Old addresses — all of this now lives on the I'm New page. */}
+              <Route path="/im-new/*" element={<Navigate to="/im-new" replace />} />
+              <Route path="/visit-us" element={<Navigate to="/im-new" replace />} />
               <Route path="/contact-us" element={<ContactUs />} />
               <Route path="/giving" element={<Giving />} />
               <Route path="/sermons" element={<Sermons />} />
+              <Route path="/events" element={<Events />} />
+              <Route path="/ministries" element={<Ministries />} />
               <Route path="*" element={<NotFound />} />
             </Route>
 

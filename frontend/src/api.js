@@ -90,8 +90,22 @@ const single = (name) => ({
 
 export const sermonsApi = collection('sermons');
 export const leadersApi = collection('leaders');
-export const contactsApi = collection('contacts');
 export const aboutUsApi = single('aboutus');
+
+/** Contact form: Strapi saves the message and emails it to the church. */
+export const contactApi = {
+  submit: (data) => api.post('/contact/submit', { data }).then((res) => res.data),
+};
+
+/** The church's YouTube sermon and worship playlists, read and cached by Strapi. */
+export const youtubeApi = {
+  videos: () => api.get('/youtube/videos').then((res) => res.data),
+};
+
+/** Photo albums and special events, copied from Google Drive by Strapi. */
+export const photosApi = {
+  albums: () => api.get('/photos/albums').then((res) => res.data),
+};
 
 /* -------------------------------------------------------------------------
    Auth (Strapi users-permissions)

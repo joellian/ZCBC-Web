@@ -1,0 +1,56 @@
+/* Special events on the Events page. */
+.special-events {
+  display: grid;
+  gap: 28px;
+  margin-top: 32px;
+  text-align: left;
+}
+
+.special-event {
+  padding: 32px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 2px 8px rgba(var(--rgb-navy), 0.05);
+}
+
+.special-event h3 {
+  color: var(--color-heading);
+  overflow-wrap: anywhere;
+}
+
+.special-event-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.special-event-badge {
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+  font-size: 0.85rem;
+}
+
+/* Keeps the line breaks typed in the Google Doc. */
+.special-event-description {
+  max-width: 75ch;
+  margin-top: 10px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.special-event .album-grid {
+  margin-top: 24px;
+}
+
+@media (max-width: 768px) {
+  .special-event {
+    padding: 22px 18px;
+  }
+}

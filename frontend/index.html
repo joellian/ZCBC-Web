@@ -7,9 +7,23 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..700&family=Marcellus&family=Cormorant+Garamond:ital,wght@0,500..700;1,500..700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      // Apply a saved dark mode before the first paint, so the page doesn't flash
+      // white. hooks/useTheme.js takes over from here. The admin stays light.
+      try {
+        if (
+          localStorage.getItem('zcbc.theme') === 'dark' &&
+          !location.pathname.startsWith('/admin')
+        ) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch {
+        // Storage is blocked: stay light.
+      }
+    </script>
     <title>Zion Chin Baptist Church</title>
   </head>
   <body>

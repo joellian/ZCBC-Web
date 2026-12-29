@@ -38,7 +38,10 @@ export const truncate = (text, maxLength = 150) => {
  */
 export const formatDate = (dateString) => {
   if (!dateString) return '';
-  const date = new Date(dateString);
+  // A date with no time ("2026-12-20") would be read as midnight UTC, which is
+  // still the day before in US time zones. Read it as local midnight instead.
+  const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(dateString);
+  const date = new Date(isDateOnly ? `${dateString}T00:00:00` : dateString);
   if (Number.isNaN(date.getTime())) return '';
   return date.toLocaleDateString('en-US', {
     year: 'numeric',
