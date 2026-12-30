@@ -10,16 +10,6 @@ const gatherings = [
   ...church.midweek,
 ];
 
-/** The numbered cards: two written for this page, two shared with the home page. */
-const steps = [
-  ...content.steps,
-  ...content.faqs
-    .filter((faq) => faq.step)
-    .map((faq) => ({ step: faq.step, title: faq.homeTeaser, text: faq.answer })),
-].sort((a, b) => a.step - b.step);
-
-const questions = content.faqs.filter((faq) => !faq.step);
-
 /** /im-new — one page for first-time guests: when, where, what to do, questions. */
 const ImNew = () => {
   const { hash } = useLocation();
@@ -98,10 +88,10 @@ const ImNew = () => {
         <div className="im-new-container">
           <h2>Your First Visit</h2>
           <ol className="im-new-steps">
-            {steps.map((item) => (
+            {content.steps.map((item, index) => (
               <li key={item.title} className="im-new-card">
                 <span className="im-new-step" aria-hidden="true">
-                  {item.step}
+                  {index + 1}
                 </span>
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
@@ -115,7 +105,7 @@ const ImNew = () => {
         <div className="im-new-container narrow">
           <h2>Common Questions</h2>
           <div className="im-new-faq">
-            {questions.map((faq) => (
+            {content.faqs.map((faq) => (
               <details key={faq.question} className="im-new-faq-item">
                 <summary>{faq.question}</summary>
                 <p>{faq.answer}</p>

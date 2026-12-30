@@ -22,31 +22,36 @@
   letter-spacing: 1px;
 }
 
-/* Scripture Section */
-.giving-page .scripture-section {
-  background: var(--color-surface-subtle);
+/* Header photo. The space below the card leaves the mission team in view. */
+.giving-page .giving-hero {
+  padding: 24px 0 clamp(190px, 24vw, 440px);
+  background: url('/give-header.webp') center bottom / cover no-repeat;
 }
 
-.giving-page .scripture-section blockquote {
-  max-width: 800px;
+.giving-page .giving-hero-inner {
+  max-width: var(--content-max-width);
   margin: 0 auto;
+  padding: 0 40px;
   text-align: center;
-  padding: 0;
 }
 
-.giving-page .scripture-section blockquote p {
-  font-size: clamp(1.2rem, 2.5vw, 1.6rem);
-  font-style: italic;
+.giving-page .giving-hero h1 {
   color: var(--color-heading);
-  line-height: 1.8;
-  margin: 0 0 20px 0;
+  margin-bottom: 12px;
 }
 
-.giving-page .scripture-section blockquote cite {
+.giving-page .giving-hero blockquote p {
+  color: var(--color-text);
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  font-style: italic;
+  line-height: 1.6;
+  margin: 0 0 10px 0;
+}
+
+.giving-page .giving-hero cite {
   color: var(--color-accent);
-  font-size: 1.1rem;
-  font-weight: 600;
   font-style: normal;
+  font-weight: 600;
 }
 
 /* Ways to Give */
@@ -127,38 +132,166 @@
   margin: 0;
 }
 
-/* How We Use Your Gifts */
+/* How We Use Your Gifts: a photo of a family with donated food. The cards stand to
+   the right of the family, or below them on narrower screens. */
 .giving-page .how-we-use {
-  background: var(--color-surface);
+  background: url('/gifts-used.webp') center 38% / cover no-repeat;
+}
+
+.giving-page .how-we-use .section-content {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 420px);
+  row-gap: 20px;
+  padding-top: 72px;
+  padding-bottom: 72px;
+}
+
+.giving-page .how-we-use h2,
+.giving-page .use-grid {
+  grid-column: 2;
+}
+
+.giving-page .how-we-use h2 {
+  margin: 0;
+  padding: 16px 20px;
+  border-radius: 16px;
+  font-size: 1.35rem;
 }
 
 .giving-page .use-grid {
+  list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 25px;
-  margin-top: 40px;
+  gap: 16px;
 }
 
 .giving-page .use-item {
-  background: var(--color-surface);
-  border-radius: 12px;
-  padding: 30px 25px;
-  text-align: center;
-  border: 1px solid var(--color-border);
-  box-shadow: 0 2px 8px rgba(var(--rgb-navy), 0.04);
+  position: relative;
+  overflow: hidden;
+  padding: 20px 24px;
+  border-radius: 16px;
+  transition:
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.35s ease;
 }
 
-.giving-page .use-item h4 {
+.giving-page .use-item h3 {
   color: var(--color-heading);
   font-size: 1.1rem;
-  margin: 0 0 10px 0;
+  margin: 0 0 6px 0;
 }
 
 .giving-page .use-item p {
-  color: var(--color-text-muted);
-  font-size: 0.95rem;
+  color: var(--color-text);
+  font-size: 0.98rem;
   line-height: 1.5;
   margin: 0;
+}
+
+/* A streak of light that crosses the glass as a card arrives, and on hover. */
+.giving-page .use-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 65%
+  );
+  transform: translateX(-100%);
+}
+
+:root[data-theme='dark'] .giving-page .use-item::after {
+  opacity: 0.3;
+}
+
+.giving-page .use-item:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
+}
+
+/* Cards slide in one after another the first time they scroll into view (see
+   useReveal in Giving.jsx). Skipped for visitors who ask for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .giving-page .use-grid:not(.is-revealed) .use-item {
+    opacity: 0;
+  }
+
+  .giving-page .use-grid.is-revealed .use-item {
+    animation: use-arrive 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms) backwards;
+  }
+
+  .giving-page .use-grid.is-revealed .use-item::after {
+    animation: use-shine 0.9s ease calc(var(--delay, 0ms) + 450ms) backwards;
+  }
+
+  .giving-page .use-item:nth-child(2) {
+    --delay: 130ms;
+  }
+  .giving-page .use-item:nth-child(3) {
+    --delay: 260ms;
+  }
+  .giving-page .use-item:nth-child(4) {
+    --delay: 390ms;
+  }
+
+  .giving-page .use-grid.is-revealed .use-item:hover::after {
+    animation: use-shine-hover 0.9s ease;
+  }
+}
+
+@keyframes use-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(36px) scale(0.96);
+  }
+}
+
+@keyframes use-shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Same movement under another name, so hovering plays it again. */
+@keyframes use-shine-hover {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (max-width: 1024px) {
+  .giving-page .how-we-use {
+    background-position: 33% top;
+  }
+
+  .giving-page .how-we-use .section-content {
+    grid-template-columns: 1fr;
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  .giving-page .how-we-use h2,
+  .giving-page .use-grid {
+    grid-column: 1;
+  }
+
+  .giving-page .how-we-use h2 {
+    justify-self: center;
+  }
+
+  /* Leaves the family in view above the cards. */
+  .giving-page .use-grid {
+    grid-template-columns: 1fr 1fr;
+    margin-top: 58vw;
+  }
 }
 
 /* Questions Section */
@@ -223,24 +356,11 @@
     grid-template-columns: 1fr 1fr;
     gap: 20px;
   }
-
-  .giving-page .use-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-  }
-
-  .giving-page .use-item {
-    padding: 25px 20px;
-  }
 }
 
 @media (max-width: 480px) {
   .giving-page .section-content {
     padding: 30px 15px;
-  }
-
-  .giving-page .scripture-section blockquote p {
-    font-size: 1.1rem;
   }
 
   .giving-page .why-grid {
@@ -249,6 +369,16 @@
 
   .giving-page .use-grid {
     grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 88vw;
+  }
+
+  .giving-page .use-item {
+    padding: 16px 18px;
+  }
+
+  .giving-page .giving-hero-inner {
+    padding: 0 20px;
   }
 
   .giving-page .contact-btn {

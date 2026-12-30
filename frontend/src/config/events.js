@@ -1,10 +1,8 @@
 import { church } from './church';
 
 /**
- * The church's weekly gatherings, for the home page. Special events come from
- * Google Drive instead (SpecialEvents.jsx).
+ * The weekday gatherings on the home page. Sunday isn't here on purpose: its times
+ * are in the header and New Here, and the home page doesn't repeat itself. Special
+ * events come from Google Drive (SpecialEvents.jsx).
  */
-export const weeklyEvents = [
-  ...church.services.map((service) => ({ ...service, day: 'Sunday' })),
-  ...church.midweek,
-];
+export const weekdayEvents = church.midweek;

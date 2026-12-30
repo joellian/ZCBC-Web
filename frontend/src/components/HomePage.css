@@ -272,49 +272,68 @@
 }
 
 /* ==================== WELCOME SECTION ==================== */
+/* The church family photo fills the section. The card sits at the top, over the
+   trees, and the height leaves the people in view below it. */
 .home-page .welcome-section {
-  background: var(--color-surface);
-}
-
-.home-page .welcome-text {
-  font-size: clamp(1rem, 2vw, 1.15rem);
-  color: var(--color-text);
-  line-height: 1.8;
-  max-width: 800px;
-  margin: 0 auto 30px;
-}
-
-/* Photo beside the text on wide screens; stacked (photo first) below 900px. */
-.home-page .welcome-layout {
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  align-items: center;
-  gap: 56px;
-  text-align: left;
-}
-
-.home-page .welcome-layout .welcome-text {
-  margin-left: 0;
+  position: relative;
+  min-height: min(64vw, 1150px);
 }
 
 .home-page .welcome-photo {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 2;
+  height: 100%;
   object-fit: cover;
-  border-radius: var(--radius-lg);
-  box-shadow: 0 12px 30px rgba(var(--rgb-navy), 0.18);
 }
 
-@media (max-width: 900px) {
-  .home-page .welcome-layout {
-    grid-template-columns: 1fr;
-    gap: 32px;
-    text-align: center;
+.home-page .welcome-section .section-content {
+  position: relative;
+  padding-top: 28px;
+}
+
+.home-page .welcome-body {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 20px 36px 24px;
+  border-radius: 24px;
+}
+
+/* Always on one line: the size follows the screen instead of wrapping. */
+.home-page .welcome-body h2 {
+  font-size: clamp(1rem, 5.2vw, 2.4rem);
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+
+.home-page .welcome-body .section-subtitle {
+  margin-bottom: 8px;
+}
+
+.home-page .welcome-text {
+  font-size: clamp(1rem, 2vw, 1.1rem);
+  color: var(--color-text);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.home-page .welcome-body .section-btn {
+  margin-top: 14px;
+}
+
+@media (max-width: 1024px) {
+  .home-page .welcome-section .section-content {
+    padding-bottom: 46vw;
+  }
+}
+
+@media (max-width: 768px) {
+  .home-page .welcome-section .section-content {
+    padding-bottom: 250px;
   }
 
-  .home-page .welcome-layout .welcome-text {
-    margin-left: auto;
+  .home-page .welcome-body {
+    padding: 24px 20px;
   }
 }
 
@@ -398,26 +417,24 @@
   text-decoration: underline;
 }
 
-.home-page .new-here-explore {
-  margin: 36px 0 0;
-}
-
-.home-page .new-here-explore a {
-  color: var(--color-accent);
-  font-weight: 700;
-  font-size: 1.05rem;
-  text-decoration: none;
-}
-
-.home-page .new-here-explore a:hover {
-  text-decoration: underline;
-}
-
-/* ==================== SERVICE & LOCATION SECTION ==================== */
-.home-page .service-location-section {
+/* ==================== JOIN US SECTION ==================== */
+/* The whole photo shows, edge to edge, with the heading over the back rows
+   and the buttons between two rows of faces (both where Joel wanted them, Dec 29). */
+.home-page .join-us-section {
+  --photo-height: 51.56vw; /* the photo is 1920 x 990 */
   background: url('/background-1.jpg') center / cover no-repeat;
 }
 
+.home-page .join-us-section .section-content {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  height: var(--photo-height);
+  padding-top: calc(var(--photo-height) * 0.21);
+  padding-bottom: calc(var(--photo-height) * 0.31);
+}
+
+/* Also used by During the Week. */
 .home-page .photo-heading {
   width: fit-content;
   max-width: 100%;
@@ -429,74 +446,38 @@
   margin-bottom: 0;
 }
 
-.home-page .service-location-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 30px;
-  margin-bottom: 40px;
+.home-page .join-us-section .photo-heading {
+  align-self: start;
+  margin: 0;
+  padding: 10px 28px 12px;
 }
 
-.home-page .service-times-card,
-.home-page .location-card {
-  border-radius: 24px;
-  padding: 40px 30px;
-  transition: all 0.3s ease;
+.home-page .join-us-section .photo-heading h2 {
+  font-size: clamp(1.25rem, 2.6vw, 2.2rem);
+  margin-bottom: 2px;
 }
 
-.home-page .service-times-card:hover,
-.home-page .location-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 30px rgba(var(--rgb-primary), 0.15);
-  border-color: rgba(var(--rgb-accent), 0.3);
+.home-page .join-us-section .photo-heading .section-subtitle {
+  font-size: 1rem;
 }
 
-.home-page .card-icon {
-  color: var(--color-accent);
-  margin-bottom: 20px;
-}
-
-.home-page .service-times-card h3,
-.home-page .location-card h3 {
-  font-size: 1.4rem;
-  color: var(--color-heading);
-  margin: 0 0 20px 0;
-  font-weight: 600;
-}
-
-.home-page .service-time-item {
+.home-page .join-us-buttons {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.home-page .join-us-buttons .section-btn {
+  display: inline-flex;
   align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid rgba(var(--rgb-heading), 0.18);
-  color: var(--color-text);
+  margin-top: 0;
+  padding: 12px 26px;
 }
 
-.home-page .service-time-item:last-child {
-  border-bottom: none;
-}
-
-.home-page .service-time-item strong {
-  color: var(--color-heading);
-}
-
-.home-page .address {
-  color: var(--color-text);
-  line-height: 1.6;
-  margin: 0 0 20px 0;
-}
-
-.home-page .directions-link {
-  display: inline-block;
-  color: var(--color-accent);
-  text-decoration: none;
-  font-weight: 600;
-  transition: all 0.3s ease;
-}
-
-.home-page .directions-link:hover {
-  color: var(--color-accent-strong);
-  text-decoration: underline;
+.home-page .section-btn.light {
+  background: var(--color-on-dark);
+  color: var(--color-primary);
 }
 
 /* ==================== LATEST VIDEOS SECTION ==================== */
@@ -609,22 +590,48 @@
 }
 
 /* ==================== EVENTS SECTION ==================== */
+/* A photo from the 2026 Worship Night album. */
 .home-page .events-section {
-  background: var(--color-surface-subtle);
+  background: url('/events-1.webp') center top / cover no-repeat;
+}
+
+/* The gap grows with the screen, as the photo does, so the cards start below the
+   faces in it. */
+@media (max-width: 1024px) {
+  .home-page .events-section .photo-heading {
+    margin-bottom: 145px;
+  }
+}
+
+/* The photo keeps its own size here, so her face stays above the first card. The
+   colour carries on from the dark clothes where it ends, behind the second. */
+@media (max-width: 768px) {
+  .home-page .events-section {
+    background-color: #0d0605;
+    background-size: auto 760px;
+  }
+
+  .home-page .events-section .photo-heading {
+    margin-bottom: 230px;
+  }
+}
+
+@media (min-width: 1025px) {
+  .home-page .events-section .photo-heading {
+    margin-bottom: clamp(150px, calc(33vw - 215px), 420px);
+  }
 }
 
 .home-page .events-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 320px));
+  justify-content: center;
   gap: 25px;
 }
 
 .home-page .event-card {
-  background: var(--color-surface);
   border-radius: 16px;
   padding: 30px;
-  border: 1px solid var(--color-border);
-  box-shadow: 0 2px 8px rgba(var(--rgb-navy), 0.04);
   text-align: left;
   transition: all 0.3s ease;
 }
@@ -671,59 +678,6 @@
   color: var(--color-text);
   margin: 0;
   line-height: 1.5;
-}
-
-/* ==================== CONNECT SECTION ==================== */
-.home-page .connect-section {
-  background: var(--color-surface);
-}
-
-.home-page .connect-text {
-  font-size: clamp(1rem, 2vw, 1.1rem);
-  color: var(--color-text);
-  line-height: 1.7;
-  max-width: 700px;
-  margin: 0 auto 40px auto;
-}
-
-.home-page .connect-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 25px;
-  margin-bottom: 20px;
-}
-
-.home-page .connect-card {
-  background: var(--color-surface);
-  border-radius: 16px;
-  padding: 35px 25px;
-  border: 1px solid var(--color-border);
-  box-shadow: 0 2px 8px rgba(var(--rgb-navy), 0.04);
-  transition: all 0.3s ease;
-}
-
-.home-page .connect-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 25px rgba(var(--rgb-primary), 0.15);
-  border-color: rgba(var(--rgb-accent), 0.3);
-}
-
-.home-page .connect-icon {
-  color: var(--color-accent);
-  margin-bottom: 20px;
-}
-
-.home-page .connect-card h3 {
-  font-size: 1.3rem;
-  color: var(--color-heading);
-  margin: 0 0 12px 0;
-  font-weight: 600;
-}
-
-.home-page .connect-card p {
-  color: var(--color-text);
-  margin: 0;
-  line-height: 1.6;
 }
 
 /* ==================== GIVE SECTION ==================== */
@@ -780,15 +734,12 @@
     padding: 50px 20px;
   }
 
-  .home-page .service-location-grid {
-    grid-template-columns: 1fr;
+  /* Taller than the screen is wide, so the sides of the crowd are cropped. */
+  .home-page .join-us-section {
+    --photo-height: max(51.56vw, 420px);
   }
 
   .home-page .events-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .home-page .connect-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -810,10 +761,7 @@
     font-size: clamp(1.5rem, 6vw, 2rem);
   }
 
-  .home-page .service-times-card,
-  .home-page .location-card,
-  .home-page .event-card,
-  .home-page .connect-card {
+  .home-page .event-card {
     padding: 25px 20px;
   }
 }
@@ -856,10 +804,7 @@
 
   .home-page .hero-btn,
   .home-page .section-btn,
-  .home-page .service-times-card,
-  .home-page .location-card,
   .home-page .event-card,
-  .home-page .connect-card,
   .home-page .latest-video-card {
     transition: none;
   }
@@ -867,8 +812,7 @@
 
 /* Focus states for accessibility */
 .home-page .hero-btn:focus-visible,
-.home-page .section-btn:focus-visible,
-.home-page .directions-link:focus-visible {
+.home-page .section-btn:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
 }

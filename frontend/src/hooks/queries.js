@@ -46,8 +46,9 @@ export function useSermon(documentId) {
 }
 
 /** Leaders ordered by their `order` field, falling back to name. */
-export function useLeaders() {
+export function useLeaders({ enabled = true } = {}) {
   return useQuery({
+    enabled,
     queryKey: queryKeys.leaders.list(),
     queryFn: () => leadersApi.list({ populate: '*', sort: ['order:asc', 'name:asc'] }),
     select: (result) => result.items,
@@ -85,6 +86,18 @@ export function usePhotoAlbums() {
 /** [{ id, title, date: 'YYYY-MM-DD' | null, description, photos }] */
 export function useSpecialEvents() {
   return useQuery({ ...photosQuery, select: (result) => result.events });
+}
+
+/**
+ * People in the Drive's "Leadership" folder, shaped like Strapi's leaders:
+ * [{ documentId, name, title, department, bio, photo: { url } | null }]
+ */
+export function useDriveLeaders() {
+  return useQuery({
+    ...photosQuery,
+    select: (result) =>
+      (result.leaders ?? []).map((leader) => ({ ...leader, documentId: leader.id })),
+  });
 }
 
 /** A page's header photo { url, width, height }, or null when Drive has none. */

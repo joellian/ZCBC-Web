@@ -1,0 +1,87 @@
+# Render blueprint: the live Strapi server and its Postgres database.
+# In Render: New > Blueprint > pick this repo. Render asks for every value marked
+# `sync: false`; none of them belong in this file. The website itself is on
+# Cloudflare Pages.
+#
+# About $31 a month plus storage (prices checked Dec 29, 2026).
+
+databases:
+  - name: zcbc-db
+    plan: 0.1c-256mb
+    region: ohio
+    postgresMajorVersion: '17' # same as docker-compose.yml
+    diskSizeGB: 1
+    ipAllowList: [] # only reachable from inside Render
+
+services:
+  - type: web
+    name: zcbc-cms
+    runtime: node
+    plan: 1c-2g # Strapi needs 2 GB
+    region: ohio
+    rootDir: backend/church-cms
+    # NODE_ENV=production skips dev dependencies, but the TypeScript build needs them.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start
+    healthCheckPath: /_health
+    autoDeployTrigger: checksPass
+
+    # Photos uploaded in Strapi (leaders) live here. Without the disk, every
+    # deploy would erase them.
+    disk:
+      name: uploads
+      mountPath: /opt/render/project/src/backend/church-cms/public/uploads
+      sizeGB: 2
+
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.21.1
+      - key: IS_PROXIED
+        value: 'true'
+      # The website's address, such as https://zcbcky.org,https://www.zcbcky.org
+      - key: FRONTEND_URL
+        sync: false
+
+      - key: DATABASE_CLIENT
+        value: postgres
+      - key: DATABASE_URL
+        fromDatabase:
+          name: zcbc-db
+          property: connectionString
+      # This is Render's private address, so the connection never leaves Render.
+      - key: DATABASE_SSL
+        value: 'false'
+
+      - key: APP_KEYS
+        generateValue: true
+      - key: API_TOKEN_SALT
+        generateValue: true
+      - key: ADMIN_JWT_SECRET
+        generateValue: true
+      - key: TRANSFER_TOKEN_SALT
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        generateValue: true
+
+      # Copy these from backend/church-cms/.env on the laptop.
+      - key: YOUTUBE_SERMONS_PLAYLIST
+        sync: false
+      - key: YOUTUBE_WORSHIP_PLAYLIST
+        sync: false
+      - key: YOUTUBE_API_KEY
+        sync: false
+      - key: CONTACT_EMAIL_TO
+        value: zcbcky2015@gmail.com
+      - key: SMTP_USER
+        value: zcbcky2015@gmail.com
+      - key: SMTP_PASS
+        sync: false
+      - key: GOOGLE_DRIVE_PHOTOS_FOLDER
+        sync: false
+      # The whole text of serviceAccount.json.
+      - key: GOOGLE_SERVICE_ACCOUNT_JSON
+        sync: false

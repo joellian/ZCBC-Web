@@ -57,6 +57,9 @@ const Ministries = () => {
               <span className="ministry-eyebrow">Ministry</span>
               <h2 id={`${ministry.id}-title`}>{ministry.name}</h2>
               <p className="ministry-tagline">{ministry.tagline}</p>
+              {ministry.ledBy && (
+                <p className="ministry-led-by">Led by {ministry.ledBy}</p>
+              )}
             </div>
 
             <div className="ministry-body">

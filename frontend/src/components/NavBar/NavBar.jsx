@@ -165,7 +165,7 @@ const NavBar = ({ theme, onToggleTheme }) => {
             onClick={closeMobile}
             aria-label={`${church.name} — home`}
           >
-            <img src="/zcbc-icon.png" alt="" className="brand-logo" />
+            <img src="/logo.webp" alt="" className="brand-logo" />
             <span className="brand-name">{church.name}</span>
           </Link>
 
@@ -183,7 +183,7 @@ const NavBar = ({ theme, onToggleTheme }) => {
                 onClick={closeMobile}
                 aria-label={`${church.name} — home`}
               >
-                <img src="/zcbc-icon.png" alt="" className="brand-logo" />
+                <img src="/logo.webp" alt="" className="brand-logo" />
                 <span className="brand-name">{church.name}</span>
               </Link>
               <button

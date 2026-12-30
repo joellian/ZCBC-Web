@@ -68,6 +68,18 @@
   margin-bottom: 10px;
 }
 
+/* Email and phone */
+.site-footer .footer-column p a {
+  min-height: 0; /* see .footer-nav a */
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-footer .footer-column p a:hover {
+  color: var(--color-accent-strong);
+  text-decoration: underline;
+}
+
 /* Footer Links */
 .site-footer .footer-link {
   display: inline-block;
@@ -227,6 +239,7 @@
 
   /* Touch screens: each link is a 40px-tall tap target, text centred in it. */
   .site-footer .footer-nav a,
+  .site-footer .footer-column p a,
   .site-footer .footer-link {
     display: inline-flex;
     align-items: center;
@@ -260,6 +273,7 @@
 
 /* Accessibility */
 .site-footer .footer-nav a:focus-visible,
+.site-footer .footer-column p a:focus-visible,
 .site-footer .footer-social a:focus-visible,
 .site-footer .footer-link:focus-visible {
   outline: 2px solid var(--color-heading);

@@ -1,49 +1,34 @@
+/** Not an Associate Pastor or Vice Chairman, who are listed with everyone else. */
+export const PASTOR = /^(?!.*\b(associate|assistant|youth)\b).*pastor/i;
+export const CHAIRMAN = /^(?!.*\b(vice|assistant)\b).*chairman/i;
+
+const leader = { title: 'Leader', match: /./ };
+
 /**
- * Shown in the Leadership section until real leaders exist in the CMS.
- * Shaped like a Strapi `leader` so it can render through <LeaderCard />.
+ * The Leadership section's departments, in display order. Leaders come from the
+ * "Leadership" folder in Google Drive, with a folder per department ("Women" and
+ * "Women's Department" both work); any other department goes at the end.
+ *
+ * `openings` are "Name coming soon" cards. Each one goes away when a leader whose
+ * title fits `match` is added. Deacons will have 13 cards in all,
+ * counting the Pastor and the Church Chairman.
  */
-export const placeholderLeaders = [
-  {
-    name: 'Pastor',
-    title: 'Senior Pastor',
-    bio: "Leading our congregation with wisdom and dedication to God's Word.",
-  },
+export const leadershipDepartments = [
   {
     name: 'Deacons',
-    title: 'Church Deacons',
-    bio: 'Serving our church family with care and compassion.',
+    openings: [
+      { title: 'Pastor', match: PASTOR },
+      { title: 'Church Chairman', match: CHAIRMAN },
+    ],
   },
+  { name: "Women's Department", openings: [leader, leader] },
+  { name: 'Mission Department', openings: [leader, leader] },
+  { name: 'Building Department', openings: [leader, leader] },
+  { name: 'Youth', openings: [leader, leader] },
+  { name: 'Church Education', openings: [leader, leader] },
 ];
 
 export const defaultContent = {
-  whoWeAre: {
-    title: 'Who We Are',
-    subtitle: 'A Christ-Centered Community',
-    content:
-      'Zion Chin Baptist Church is a vibrant, faith-filled community of believers united by our love for Jesus Christ and our commitment to serving one another. We are a diverse congregation of families, individuals, and children who have come together to worship, grow, and share the Gospel.',
-    values: [
-      {
-        title: 'Faith',
-        description:
-          'We believe in the authority of Scripture and the transforming power of faith in Jesus Christ.',
-      },
-      {
-        title: 'Community',
-        description:
-          'We are committed to building authentic relationships and supporting one another in love.',
-      },
-      {
-        title: 'Service',
-        description:
-          'We serve our neighbors and our world with compassion, reflecting the heart of Christ.',
-      },
-      {
-        title: 'Growth',
-        description:
-          'We pursue spiritual maturity through prayer, Bible study, and discipleship.',
-      },
-    ],
-  },
   ourStory: {
     title: 'Our Story',
     subtitle: 'A Journey of Faith',
@@ -64,11 +49,6 @@ export const defaultContent = {
         event: 'Continuing to grow and serve our community in Florence',
       },
     ],
-  },
-  whatWeDo: {
-    title: 'What We Do',
-    subtitle: 'Serving God and Community',
-    // The cards come from the Ministries page (Ministries/ministriesContent.js).
   },
   beliefs: {
     title: 'What We Believe',

@@ -16,7 +16,7 @@ const Footer = () => (
       <div className="footer-main">
         <div className="footer-brand">
           <img
-            src="/zcbc-icon.png"
+            src="/logo.webp"
             alt={`${church.shortName} logo`}
             className="footer-logo"
           />
@@ -50,8 +50,12 @@ const Footer = () => (
 
         <div className="footer-column">
           <h4>Contact</h4>
-          <p>{church.contact.email}</p>
-          <p>{church.contact.phone}</p>
+          <p>
+            <a href={`mailto:${church.contact.email}`}>{church.contact.email}</a>
+          </p>
+          <p>
+            <a href={`tel:${church.contact.phoneHref}`}>{church.contact.phone}</a>
+          </p>
           <Link to="/contact-us" className="footer-link">
             Send a Message
           </Link>

@@ -8,7 +8,10 @@ const queryClient = new QueryClient({
     queries: {
       // Church content changes rarely; don't refetch on every mount.
       staleTime: 5 * 60 * 1000,
-      retry: 1,
+      // One more try after a network or server problem. Not after a 4xx, such as
+      // "forbidden": the answer would be the same, only a second later.
+      retry: (failures, error) =>
+        failures < 1 && !(error.status >= 400 && error.status < 500),
       refetchOnWindowFocus: false,
     },
   },

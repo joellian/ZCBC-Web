@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom';
 import NavBar from './NavBar';
 import Footer from './Footer';
 import NextPage from './NextPage';
+import { usePageMeta } from '../hooks/usePageMeta';
 import { useTheme } from '../hooks/useTheme';
 
 /**
@@ -10,6 +11,7 @@ import { useTheme } from '../hooks/useTheme';
  */
 const PublicLayout = () => {
   const [theme, toggleTheme] = useTheme();
+  usePageMeta();
 
   return (
     <div className="App">

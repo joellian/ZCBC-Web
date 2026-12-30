@@ -9,6 +9,11 @@
  * ("2026-12-24 Christmas Eve Service"), and a Google Doc or .txt file inside it is
  * the description.
  *
+ * The one named "Leadership" fills the Leadership section of About Us. It has a
+ * folder per department ("Deacons", "Women"), with one photo per person named
+ * "Name - Title.jpg"; see `parseLeaderName`. A Google Doc or .txt file with the
+ * person's name is their short bio.
+ *
  * Any folder with "header" in its name holds page header photos and is never an
  * album or event; see `headerFor`.
  *
@@ -40,6 +45,16 @@ type ChurchEvent = {
   description: string;
   photos: Photo[];
 };
+type Leader = {
+  id: string;
+  name: string;
+  title: string;
+  /** The department folder's name. */
+  department: string;
+  bio: string;
+  /** Null when the photo couldn't be read; the site shows an initial instead. */
+  photo: Photo | null;
+};
 type DriveFile = {
   id: string;
   name: string;
@@ -55,6 +70,7 @@ const DRIVE = 'https://www.googleapis.com/drive/v3/files';
 const FOLDER = 'application/vnd.google-apps.folder';
 const GOOGLE_DOC = 'application/vnd.google-apps.document';
 const EVENTS_FOLDER = 'events';
+const LEADERS_FOLDERS = ['leadership', 'leaders'];
 /** Folders inside a department's folder are included, this many levels down. */
 const MAX_DEPTH = 3;
 const MAX_PHOTOS_PER_ALBUM = 200;
@@ -69,6 +85,7 @@ const MAX_DESCRIPTION = 5000;
 let albums: Album[] = [];
 let events: ChurchEvent[] = [];
 let headers: { events?: Photo } = {};
+let leaders: Leader[] = [];
 /** Descriptions already read, by document and the time it was last edited. */
 let descriptions = new Map<string, string>();
 let running: Promise<void> | null = null;
@@ -97,6 +114,20 @@ export function parseEventName(name: string): { title: string; date: string | nu
     return { title: text, date: null };
   }
   return { title, date };
+}
+
+/**
+ * Splits "Name - Title.jpg" into its parts. A number in front ("2. Name - Title")
+ * only sets the order. Null without a title, so a photo still called
+ * "IMG_1234.jpg" is never published as a person.
+ */
+export function parseLeaderName(file: string): { name: string; title: string } | null {
+  const match = file
+    .replace(/\.[a-z0-9]{2,5}$/i, '')
+    .replace(/^\s*\d+[\s.)\-–—]+/, '')
+    .match(/^(?<name>.+?)(?:\s+[-–—]\s*|\s*[-–—]\s+|\s*,\s*)(?<title>.+)$/);
+  if (!match?.groups) return null;
+  return { name: match.groups.name.trim(), title: match.groups.title.trim() };
 }
 
 /** The service account's key: a JSON file locally, or its text on a host. */
@@ -365,7 +396,10 @@ export default ({ strapi }) => {
 
     const foundAlbums: { name: string; files: DriveFile[] }[] = [];
     for (const folder of folders
-      .filter((file) => key(file) !== EVENTS_FOLDER && !isHeader(file))
+      .filter(
+        (file) =>
+          key(file) !== EVENTS_FOLDER && !LEADERS_FOLDERS.includes(key(file)) && !isHeader(file)
+      )
       .sort((a, b) => a.name.localeCompare(b.name))) {
       const name = folder.name.trim();
       foundAlbums.push({ name, files: newest(name, await listPhotos(folder.id)) });
@@ -384,6 +418,35 @@ export default ({ strapi }) => {
         description: await readDescription(await list(folder.id), seen),
         files: newest(folder.name, await listPhotos(folder.id)),
       });
+    }
+
+    const foundLeaders: (Omit<Leader, 'photo'> & { file: DriveFile })[] = [];
+    for (const parent of folders.filter((file) => LEADERS_FOLDERS.includes(key(file)))) {
+      for (const department of (await list(parent.id)).filter(isFolder)) {
+        const files = await list(department.id);
+        for (const file of files
+          .filter(({ mimeType }) => mimeType.startsWith('image/'))
+          .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }))) {
+          const person = parseLeaderName(file.name);
+          if (!person) {
+            strapi.log.warn(
+              `Leaders: skipped "${file.name}" in "${department.name}"; name it like "Name - Title.jpg"`
+            );
+            continue;
+          }
+          const bios = files.filter((other) => {
+            const text = other.name.replace(/\.txt$/i, '').trim();
+            return (parseLeaderName(text)?.name ?? text).toLowerCase() === person.name.toLowerCase();
+          });
+          foundLeaders.push({
+            id: createHash('sha256').update(file.id).digest('hex').slice(0, 16),
+            ...person,
+            department: department.name.trim(),
+            bio: await readDescription(bios, seen),
+            file,
+          });
+        }
+      }
     }
     descriptions = seen;
     const eventsHeader = await headerFor('events', folders, insideEvents);
@@ -407,13 +470,24 @@ export default ({ strapi }) => {
         strapi.log.warn(`Photo albums: skipped header "${eventsHeader.name}": ${error.message}`);
       }
     }
+    const newLeaders: Leader[] = [];
+    for (const { file, ...leader } of foundLeaders) {
+      const [photo = null] = await copyAll([file]);
+      newLeaders.push({ ...leader, photo });
+    }
     albums = newAlbums;
     events = newEvents;
     headers = newHeaders;
+    leaders = newLeaders;
 
     // Delete copies of anything no longer in Drive, so old links stop working.
     const keep = new Set(
-      [...albums, ...events, { photos: Object.values(headers) }].flatMap(({ photos }) =>
+      [
+        ...albums,
+        ...events,
+        { photos: Object.values(headers) },
+        { photos: leaders.flatMap(({ photo }) => photo ?? []) },
+      ].flatMap(({ photos }) =>
         photos.flatMap(({ id }) => [`${id}.webp`, `${id}-thumb.webp`]))
     );
     for (const name of await readdir(directory)) {
@@ -423,7 +497,7 @@ export default ({ strapi }) => {
 
   return {
     /** Everything as of the last sync; empty until the first one finishes. */
-    getContent: () => ({ albums, events, headers }),
+    getContent: () => ({ albums, events, headers, leaders }),
 
     isConfigured: (): boolean => Boolean(process.env.GOOGLE_DRIVE_PHOTOS_FOLDER?.trim()),
 

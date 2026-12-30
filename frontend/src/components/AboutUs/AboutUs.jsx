@@ -1,13 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import './AboutUs.css';
 import { church } from '../../config/church';
 import { extractText } from '../../utils/text';
-import { useAboutUs, useLeaders } from '../../hooks/queries';
-import { defaultContent, placeholderLeaders } from './aboutUsDefaults';
-import { ministries } from '../Ministries/ministriesContent';
+import { useAboutUs, useDriveLeaders, useLeaders } from '../../hooks/queries';
+import { defaultContent } from './aboutUsDefaults';
 import DepartmentGroup from './DepartmentGroup';
-import LeaderCard from './LeaderCard';
+import { groupLeaders } from './groupLeaders';
 
 const FOUNDED_YEAR = defaultContent.ourStory.timeline[0]?.year;
 
@@ -19,8 +18,8 @@ const JUMP_LINKS = [
 ];
 
 /** Section title with the burgundy bar and eyebrow, as on the Ministries page. */
-const SectionHeading = ({ id, title, subtitle, inverse = false }) => (
-  <div className={`section-heading${inverse ? ' inverse' : ''}`}>
+const SectionHeading = ({ id, title, subtitle }) => (
+  <div className="section-heading">
     <span className="section-eyebrow">About Us</span>
     <h2 id={id}>{title}</h2>
     {subtitle && <p className="section-subtitle">{subtitle}</p>}
@@ -28,20 +27,25 @@ const SectionHeading = ({ id, title, subtitle, inverse = false }) => (
 );
 
 const AboutUs = () => {
-  // Two independent queries — they run in parallel rather than in sequence.
-  const { data: aboutUsData, isPending: loadingAbout } = useAboutUs();
-  const { data: leaders = [], isPending: loadingLeaders } = useLeaders();
+  // Nothing here holds up the page: it shows at once, and leaders fill in when they
+  // arrive. Strapi's list is only asked for when Google Drive has none.
+  const { data: aboutUsData } = useAboutUs();
+  const { data: driveLeaders = [], isPending: loadingDrive } = useDriveLeaders();
+  const needStrapi = !loadingDrive && driveLeaders.length === 0;
+  const { data: strapiLeaders = [], isLoading: loadingStrapi } = useLeaders({
+    enabled: needStrapi,
+  });
+  const loadingLeaders = loadingDrive || loadingStrapi;
+  // Google Drive is where leaders are kept; Strapi's list is the fallback.
+  const leaders = driveLeaders.length > 0 ? driveLeaders : strapiLeaders;
 
-  const isLoading = loadingAbout || loadingLeaders;
   const { hash } = useLocation();
 
-  // Menu links like /about-us#our-story can arrive before the sections exist
-  // (ScrollToTop runs while this page still shows "Loading..."), so scroll
-  // again once the content has rendered.
+  // This route is lazy-loaded, so a menu link like /about-us#our-story can arrive
+  // before the sections exist. Scroll again once they have rendered.
   useEffect(() => {
-    if (isLoading || !hash) return;
-    document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
-  }, [isLoading, hash]);
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+  }, [hash]);
 
   // Card groups (marked .reveal-group) rise into place the first time they
   // scroll into view. Classes are added straight to the DOM so a reveal never
@@ -49,8 +53,7 @@ const AboutUs = () => {
   const pageRef = useRef(null);
 
   useEffect(() => {
-    if (isLoading || !pageRef.current) return undefined;
-    const groups = pageRef.current.querySelectorAll('.reveal-group');
+    const groups = pageRef.current.querySelectorAll('.reveal-group:not(.is-revealed)');
     if (!('IntersectionObserver' in window)) {
       groups.forEach((group) => group.classList.add('is-revealed'));
       return undefined;
@@ -67,22 +70,7 @@ const AboutUs = () => {
     );
     groups.forEach((group) => observer.observe(group));
     return () => observer.disconnect();
-  }, [isLoading]);
-
-  const groupedLeaders = leaders.reduce((groups, leader) => {
-    (groups[leader.department] ??= []).push(leader);
-    return groups;
-  }, {});
-
-  // The key makes React replace this element rather than restyle it into the page.
-  // Otherwise its padding can linger for a frame and throw off the jump above.
-  if (isLoading) {
-    return (
-      <div key="loading" className="loading">
-        Loading...
-      </div>
-    );
-  }
+  }, [loadingLeaders]);
 
   const firstService = church.services[0];
 
@@ -201,115 +189,13 @@ const AboutUs = () => {
             <p className="about-lead">{extractText(aboutUsData.leadership_intro)}</p>
           )}
 
-          {Object.keys(groupedLeaders).length > 0 ? (
-            Object.entries(groupedLeaders).map(([department, departmentLeaders]) => (
-              <DepartmentGroup
-                key={department}
-                department={department}
-                leaders={departmentLeaders}
-              />
-            ))
+          {loadingLeaders ? (
+            <p className="leaders-loading">Loading our leaders...</p>
           ) : (
-            <div className="leaders-placeholder">
-              <div className="leaders-grid reveal-group">
-                {placeholderLeaders.map((leader) => (
-                  <LeaderCard key={leader.name} leader={leader} />
-                ))}
-              </div>
-              <p className="placeholder-note">
-                Contact us to learn more about our leadership team.
-              </p>
-            </div>
+            groupLeaders(leaders).map(({ name, cards }) => (
+              <DepartmentGroup key={name} department={name} leaders={cards} />
+            ))
           )}
-        </div>
-      </section>
-
-      {/* Who We Are */}
-      <section id="who-we-are" className="about-section who-we-are">
-        <div className="about-container">
-          <div className="who-layout">
-            <div>
-              <SectionHeading
-                id="who-we-are-title"
-                title={defaultContent.whoWeAre.title}
-                subtitle={defaultContent.whoWeAre.subtitle}
-                inverse
-              />
-              <p className="about-lead">
-                {aboutUsData?.mission_section
-                  ? extractText(aboutUsData.mission_section)
-                  : defaultContent.whoWeAre.content}
-              </p>
-            </div>
-            <blockquote className="vision-quote">
-              <span className="vision-label">Our Vision</span>
-              <p>{church.vision}</p>
-            </blockquote>
-          </div>
-
-          <div className="values-grid reveal-group">
-            {defaultContent.whoWeAre.values.map((value) => (
-              <div key={value.title} className="value-card">
-                <h3>{value.title}</h3>
-                <p>{value.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* What We Do */}
-      <section id="what-we-do" className="about-section what-we-do">
-        <div className="about-container">
-          <SectionHeading
-            id="what-we-do-title"
-            title={defaultContent.whatWeDo.title}
-            subtitle={defaultContent.whatWeDo.subtitle}
-          />
-
-          {aboutUsData?.vision_section && (
-            <p className="about-lead">{extractText(aboutUsData.vision_section)}</p>
-          )}
-
-          <div className="ministries-grid reveal-group">
-            {ministries.items.map((ministry) => (
-              <Link
-                key={ministry.id}
-                to={`/ministries#${ministry.id}`}
-                className="ministry-card"
-              >
-                <h3>{ministry.name}</h3>
-                <p className="ministry-card-tagline">{ministry.tagline}</p>
-                <p>{ministry.description}</p>
-                <span className="ministry-card-more" aria-hidden="true">
-                  Learn more &rarr;
-                </span>
-              </Link>
-            ))}
-          </div>
-
-          <p className="what-we-do-more">
-            <Link to="/ministries">Explore our ministries &rarr;</Link>
-          </p>
-        </div>
-      </section>
-
-      {/* Call to action */}
-      <section className="about-cta">
-        <div className="about-container">
-          <h2>Join Our Church Family</h2>
-          <p>
-            We would love to welcome you to {church.name}. Come worship with us this
-            Sunday!
-          </p>
-          <div className="cta-buttons">
-            <Link to="/im-new" className="cta-btn primary">
-              Plan Your Visit
-            </Link>
-            <Link to="/contact-us" className="cta-btn secondary">
-              Contact Us
-            </Link>
-          </div>
         </div>
       </section>
     </div>
